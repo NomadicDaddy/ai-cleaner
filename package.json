@@ -30,6 +30,7 @@
 		"format:check": "bunx prettier --check .",
 		"lint": "eslint index.ts src test scripts eslint.config.js --report-unused-disable-directives --max-warnings 0",
 		"smoke:qc": "bun run format:check && bun run lint && bun run typecheck && bun test && bun run build",
+		"smoke:qc:fast": "bun run format:check && bun run lint && bun run typecheck && bun test",
 		"test": "bun test",
 		"typecheck": "tsc --noEmit",
 		"preinstall": "bun scripts/require-bun.ts",
