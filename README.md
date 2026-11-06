@@ -221,8 +221,12 @@ their `.aidd` blueprint tracked locally. If a push remote is configured, the hoo
 or historical `.aidd` content and fails closed when it cannot inspect the pushed revision range.
 
 Screenshot capture is root-based opt-in, not package-capability gated. The shared
-`.githooks/screenshot-guard.sh` is kept byte-identical with AIDD/Spernakit for fleet identity, and
-`.githooks/pre-push` invokes it unconditionally on every push. Applicability is decided by the
+`scripts/smokestack/hooks/screenshot-guard.sh` is delivered and owned by smokestack, and
+`scripts/smokestack/hooks/pre-push` invokes it unconditionally on every push. `core.hooksPath` points at
+`scripts/smokestack/hooks/` (`bun install` runs `prepare`, which sets it). The managed pre-push
+then runs the retained `.githooks/pre-push`, which still invokes the older `.githooks/` copies of
+the three push guards. The old `.githooks/pre-commit` is skipped, so its fail-open leak guard no
+longer runs. Applicability is decided by the
 guard's own contract file: a repository declares capture by committing a tracked
 `.screenshot-capture` file at its root. This headless CLI has no UI and no capture workflow, so it
 ships no declaration — version-tag pushes pass with `no .screenshot-capture in this repository,
