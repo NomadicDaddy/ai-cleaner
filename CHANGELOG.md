@@ -240,6 +240,6 @@ days`) so dry-run output shows the narrowing. `test/cli.test.ts` covers a termin
 - Recursive deletion is refused when a selected subtree contains sensitive files or linked content.
 - `keepCount: 0` requires `allowEmpty: true`, and destructive modes require explicit command-line confirmation.
 
-## [1.0.0] - 2026-05-01, released untagged
+## [1.0.0] - date unrecorded, released untagged
 
 - Initial release.
