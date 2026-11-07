@@ -182,7 +182,7 @@ days`) so dry-run output shows the narrowing. `test/cli.test.ts` covers a termin
   it prints `screenshot guard: not applicable` and continues after the AIDD history guard
   (feature `audit-devops-1785207355-version-tag-hook-requires-an-unavailable-ui-screenshot-workflow`).
 
-## [1.2.0] - 2026-07-27
+## [1.2.0] - 2026-07-27, released untagged
 
 ### Added
 
@@ -208,7 +208,7 @@ days`) so dry-run output shows the narrowing. `test/cli.test.ts` covers a termin
 
 - All untrusted values printed to the console (target names, tool names, configured paths, resolved roots, artifact paths) are now escaped through a single formatter before output, preventing control characters in agent names from forging or altering terminal and captured-log text.
 
-## [1.1.0] - 2026-07-16
+## [1.1.0] - 2026-07-16, released untagged
 
 ### Added
 
@@ -240,6 +240,6 @@ days`) so dry-run output shows the narrowing. `test/cli.test.ts` covers a termin
 - Recursive deletion is refused when a selected subtree contains sensitive files or linked content.
 - `keepCount: 0` requires `allowEmpty: true`, and destructive modes require explicit command-line confirmation.
 
-## [1.0.0]
+## [1.0.0] - 2026-05-01, released untagged
 
 - Initial release.
