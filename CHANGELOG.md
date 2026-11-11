@@ -60,6 +60,15 @@ days`) so dry-run output shows the narrowing. `test/cli.test.ts` covers a termin
 
 ### Fixed
 
+- `test/hooks.test.ts` now tests the hooks git actually runs. core.hooksPath is
+  `scripts/smokestack/hooks`, but the test still read the retired copies under `.githooks/`,
+  which differ from the live ones. It now reads `scripts/smokestack/hooks/<name>`, and fixture
+  repositories install the hooks at that same path. All 7 hook tests pass against the managed
+  hooks. This unblocks smokestack's removal of the retired `.githooks/` copies (Alice, mail
+  35592d0b). Found on the way: the managed pre-push runs the repo's own `.githooks/pre-push`
+  when that file lacks smokestack's ownership line. The retired copy lacks it, so every push
+  currently runs the three guards twice. Removing the copies ends that.
+
 - Closed testing audit finding `audit-testing-1785911839-hook-verification-encodes-the-removed-package-capability-gate`:
   `test/hooks.test.ts` still encoded the package-capability screenshot gate that commit `8643343`
   removed from `.githooks/pre-push`, leaving the suite at 74 pass / 2 fail and short-circuiting

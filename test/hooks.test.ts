@@ -89,6 +89,10 @@ const writeExecutable = (filePath: string, contents: string): void => {
 	fs.writeFileSync(filePath, contents.replace(/\r\n/g, '\n'), { mode: 0o755 });
 };
 
+// The hooks git actually runs: core.hooksPath is scripts/smokestack/hooks, delivered by smokestack.
+// Fixtures install them at the same relative path, so a fixture repository has the same layout.
+const MANAGED_HOOKS_DIR = path.join('scripts', 'smokestack', 'hooks');
+
 const installRealHooks = (hooksDir: string): void => {
 	// Keep this list in step with every guard pre-push invokes. The 10/07 fleet sync
 	// added force-push-guard.sh as the first call, and a fixture missing it fails the
@@ -101,7 +105,7 @@ const installRealHooks = (hooksDir: string): void => {
 	] as const) {
 		writeExecutable(
 			path.join(hooksDir, name),
-			fs.readFileSync(path.join(repositoryRoot, '.githooks', name), 'utf8'),
+			fs.readFileSync(path.join(repositoryRoot, MANAGED_HOOKS_DIR, name), 'utf8'),
 		);
 	}
 };
@@ -140,7 +144,7 @@ describe('pre-push screenshot guard wiring', () => {
 		// The package-capability gate is gone: pre-push invokes screenshot-guard.sh for every
 		// push, and applicability is decided by the guard's own root-based contract file.
 		const prePushSource = fs.readFileSync(
-			path.join(repositoryRoot, '.githooks', 'pre-push'),
+			path.join(repositoryRoot, MANAGED_HOOKS_DIR, 'pre-push'),
 			'utf8',
 		);
 		expect(prePushSource).not.toContain('smoke:screenshots');
@@ -152,7 +156,7 @@ describe('pre-push screenshot guard wiring', () => {
 
 		const result = await runPrePush(
 			repositoryRoot,
-			path.join(repositoryRoot, '.githooks', 'pre-push'),
+			path.join(repositoryRoot, MANAGED_HOOKS_DIR, 'pre-push'),
 			realTagRefLine(),
 		);
 
@@ -168,11 +172,11 @@ describe('pre-push screenshot guard wiring', () => {
 		const root = createTemporaryRoot();
 		initFixtureRepository(root);
 		const identity = commitFixtureFiles(root, { 'fixture.txt': 'fixture\n' });
-		installRealHooks(path.join(root, '.githooks'));
+		installRealHooks(path.join(root, MANAGED_HOOKS_DIR));
 
 		const result = await runPrePush(
 			root,
-			path.join(root, '.githooks', 'pre-push'),
+			path.join(root, MANAGED_HOOKS_DIR, 'pre-push'),
 			tagRefLineFor(identity.commit),
 		);
 
@@ -188,11 +192,11 @@ describe('pre-push screenshot guard wiring', () => {
 		const root = createTemporaryRoot();
 		initFixtureRepository(root);
 		const identity = captureDeclaredFixture(root);
-		installRealHooks(path.join(root, '.githooks'));
+		installRealHooks(path.join(root, MANAGED_HOOKS_DIR));
 
 		const result = await runPrePush(
 			root,
-			path.join(root, '.githooks', 'pre-push'),
+			path.join(root, MANAGED_HOOKS_DIR, 'pre-push'),
 			tagRefLineFor(identity.commit),
 		);
 
@@ -205,12 +209,12 @@ describe('pre-push screenshot guard wiring', () => {
 		const root = createTemporaryRoot();
 		initFixtureRepository(root);
 		const identity = captureDeclaredFixture(root);
-		installRealHooks(path.join(root, '.githooks'));
+		installRealHooks(path.join(root, MANAGED_HOOKS_DIR));
 		writePngs(path.join(root, 'screenshots', 'v1.2.0'), 6);
 
 		const result = await runPrePush(
 			root,
-			path.join(root, '.githooks', 'pre-push'),
+			path.join(root, MANAGED_HOOKS_DIR, 'pre-push'),
 			tagRefLineFor(identity.commit),
 		);
 
@@ -223,12 +227,12 @@ describe('pre-push screenshot guard wiring', () => {
 		const root = createTemporaryRoot();
 		initFixtureRepository(root);
 		const identity = captureDeclaredFixture(root);
-		installRealHooks(path.join(root, '.githooks'));
+		installRealHooks(path.join(root, MANAGED_HOOKS_DIR));
 		writeCaptureEvidence(root, identity);
 
 		const result = await runPrePush(
 			root,
-			path.join(root, '.githooks', 'pre-push'),
+			path.join(root, MANAGED_HOOKS_DIR, 'pre-push'),
 			tagRefLineFor(identity.commit),
 		);
 
@@ -240,14 +244,14 @@ describe('pre-push screenshot guard wiring', () => {
 
 	test('a failing AIDD history guard short-circuits before the screenshot guard runs', async () => {
 		const root = createTemporaryRoot();
-		const hooksDir = path.join(root, '.githooks');
+		const hooksDir = path.join(root, MANAGED_HOOKS_DIR);
 		const marker = path.join(root, 'screenshot-guard-ran');
 		const historyMarker = path.join(root, 'history-guard-ran');
 
 		// Real wrapper so the wiring under test is the production script.
 		writeExecutable(
 			path.join(hooksDir, 'pre-push'),
-			fs.readFileSync(path.join(repositoryRoot, '.githooks', 'pre-push'), 'utf8'),
+			fs.readFileSync(path.join(repositoryRoot, MANAGED_HOOKS_DIR, 'pre-push'), 'utf8'),
 		);
 		writePassingForcePushStub(hooksDir);
 		writeExecutable(
@@ -287,12 +291,12 @@ exit 1
 
 	test('a failing screenshot guard propagates through pre-push and blocks the push', async () => {
 		const root = createTemporaryRoot();
-		const hooksDir = path.join(root, '.githooks');
+		const hooksDir = path.join(root, MANAGED_HOOKS_DIR);
 		const marker = path.join(root, 'screenshot-guard-ran');
 
 		writeExecutable(
 			path.join(hooksDir, 'pre-push'),
-			fs.readFileSync(path.join(repositoryRoot, '.githooks', 'pre-push'), 'utf8'),
+			fs.readFileSync(path.join(repositoryRoot, MANAGED_HOOKS_DIR, 'pre-push'), 'utf8'),
 		);
 		writePassingForcePushStub(hooksDir);
 		writeExecutable(
