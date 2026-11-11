@@ -67,7 +67,9 @@ days`) so dry-run output shows the narrowing. `test/cli.test.ts` covers a termin
   hooks. This unblocks smokestack's removal of the retired `.githooks/` copies (Alice, mail
   35592d0b). Found on the way: the managed pre-push runs the repo's own `.githooks/pre-push`
   when that file lacks smokestack's ownership line. The retired copy lacks it, so every push
-  currently runs the three guards twice. Removing the copies ends that.
+  currently runs the three guards twice. Removing the copies ends that. smokestack's v0.7.3
+  delivery (`01460c2`) then removed them, and `README.md` and the `.gitignore` comment now name
+  `scripts/smokestack/hooks/` instead of the retired `.githooks/` paths.
 
 - Closed testing audit finding `audit-testing-1785911839-hook-verification-encodes-the-removed-package-capability-gate`:
   `test/hooks.test.ts` still encoded the package-capability screenshot gate that commit `8643343`
