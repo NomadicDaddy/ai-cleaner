@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Dependencies (2026-11-14)
+
+- Updated prettier 3.10.1 and eslint 10.15.0, the approved 2026-11-14 fleet bumps (development tools only).
+
 ### Added
 
 - LM Studio preset (feature `lm-studio-preset`, v1.3, from the preset-coverage research verdict
