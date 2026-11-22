@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Dependencies (2026-11-22)
+
+- Updated eslint-plugin-perfectionist 5.14.0 and typescript-eslint 8.73.0, the approved 2026-11-22 fleet targets (development tools only).
+
 ### Dependencies (2026-11-14)
 
 - Updated prettier 3.10.1 and eslint 10.15.0, the approved 2026-11-14 fleet bumps (development tools only).
