@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- For contributors only: the leak guard's self-test reports a lane's missing, empty or partial
+  result file as a failure, instead of stopping without a word (smokestack v1.0.8).
+
 ### Dependencies (2026-11-22)
 
 - Updated eslint-plugin-perfectionist 5.14.0 and typescript-eslint 8.73.0, the approved 2026-11-22 fleet targets (development tools only).
