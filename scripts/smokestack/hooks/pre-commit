@@ -1,21 +1,21 @@
 #!/bin/sh
-# Leak-guard-only pre-commit, for repositories that cannot satisfy the full hook's script-name
-# contract.
+# Fast pre-commit gate: leak-guard + `bun run smoke:qc:fast`.
 #
-# The canonical pre-commit runs `bun run smoke:qc:fast`, and `bun run check:licenses` when
-# a dependency manifest is staged. Those names are a contract, not an implementation: a carrier is
-# free to define them however it likes. But a hook that calls a script the repository does not
-# define fails EVERY commit instead of guarding it, and a hook that fails every commit gets
-# uninstalled rather than fixed — taking the leak guard with it.
+# leak-guard scans the staged index diff, so it is uncacheable-by-design and runs first as a
+# security gate. The static checks that follow are delegated to `smoke:qc:fast`, each repository's
+# own no-tests subset of smoke:qc — content-hash cached and ordered by ascending cost/failure rate
+# where the repository implements it that way, so a doomed commit fails on the cheapest failing
+# check first. The full smoke:qc (tests, builds, and the remaining static checks) still runs in CI.
 #
-# So repositories with no package.json, or with no qc chain behind those two names, get this file
-# instead. The security tier is identical: the same leak-guard.sh, byte-identical to every
-# other carrier's, scanning the same staged index diff. Only the static checks are absent, and those
-# were never the reason this hook exists.
+# This is the variant for a repository that defines `smoke:qc:fast` in package.json but not
+# `check:licenses` (the manifest's variant table selects it; the leak guard itself runs from
+# leak-guard.sh beside it). The full variant adds `check:licenses` when a dependency manifest is
+# staged; this one cannot, because it would call a script the repository does not define and fail
+# every commit. Once the repository defines `check:licenses`, the next delivery replaces this file
+# with the full variant.
 #
-# Installed by smokestack's scripts/install-leak-guard.ts, which picks between the two hooks by
-# reading the target's package.json. Once a repository defines both names, re-running the installer
-# replaces this file with the full hook.
+# Bypass with `git commit --no-verify` only for WIP/experimental commits
+# or confirmed false positives.
 #
 # smokestack owns this file and delivers it with `bun run shared-core:write`. Change it in
 # smokestack; every repository that takes it holds a byte-identical copy.
@@ -50,7 +50,7 @@ unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PA
 # shellcheck disable=SC3040 # bash, after the re-exec above
 set -euo pipefail
 
-# The guard sits beside this hook: scripts/smokestack/hooks in a repository that takes it, and
+# The guards sit beside this hook: scripts/smokestack/hooks in a repository that takes it, and
 # .githooks in smokestack itself.
 hooks_dir="$(dirname "$0")"
 
@@ -69,6 +69,19 @@ fi
 
 echo "pre-commit: leak-guard"
 bash "$hooks_dir/leak-guard.sh"
+
+# The gates below run without git's variables for this repository (GIT_DIR, GIT_INDEX_FILE and the
+# rest `git rev-parse --local-env-vars` names). A step that makes scratch repositories would
+# otherwise write into this one: from a linked worktree, a fixture's `git init --bare` made the
+# repository itself bare (smokestack, 2026-11-05). The leak guard above and the staged-file check
+# below keep them, since both read what this commit stages.
+without_repo_env() {
+	# shellcheck disable=SC2046 # one variable name per word, which unset needs split
+	(unset $(git rev-parse --local-env-vars) && "$@")
+}
+
+echo "pre-commit: qc (cached subset of smoke:qc)"
+without_repo_env bun run smoke:qc:fast
 
 # The repository's own pre-commit, kept in .githooks, runs after ours. git runs hooks from one
 # folder, and in a repository that takes this file that folder is scripts/smokestack/hooks, so
