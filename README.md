@@ -218,7 +218,8 @@ packed package tarball (contents, external-cwd help/dry-run, and cwd-`.env` isol
 actually receive.
 
 To try a cleanup by hand without touching real agent data, put a few files into `test-harness/logs`
-(Git ignores that folder) and use the config made for it. It keeps the newest two:
+(Git ignores that folder) and use the config made for it. This previews it; add
+`--apply --confirm-aggressive` to really delete all but the newest two:
 
 ```sh
 bun run start -- --config ./test/harness-config.json --aggressive
