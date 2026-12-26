@@ -24,9 +24,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Buzz preset: agent logs and crash reports older than 14 days, the managed npm cache and the WebView
+- Buzz preset, for Buzz Desktop 0.5: agent logs and crash reports older than 14 days, the managed npm cache and the WebView
   caches, all aggressive. It cleans only while Buzz and its agents are closed. The paths and program
-  names come from the source of Buzz Desktop 0.5.30, not from an installed copy.
+  names come from the source of Buzz Desktop 0.5.30, not from an installed copy. Buzz 1.0 uses other
+  folders and isn't covered.
 - A target can name programs in `closedProcesses`. While one of them runs, or when the running
   programs can't be listed, `--apply` refuses the target and deletes nothing from it.
 

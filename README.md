@@ -157,7 +157,7 @@ you start it from, and keeps the newest five entries in each.
 | Cline             | Project task history and session directories                                                               |
 | Devin             | Editor and CLI logs, crash reports, superseded build caches, shell caches (both channels)                  |
 | T3 Code           | Rotated `~/.t3` logs, provider caches, desktop shell caches, stale pending updates                         |
-| Buzz              | Agent logs, managed npm cache, WebView caches, crash reports; only while Buzz is closed                    |
+| Buzz 0.5          | Agent logs, managed npm cache, WebView caches, crash reports; only while Buzz is closed                    |
 | LM Studio         | Monthly server logs, application logs, crash reports, Electron shell caches                                |
 
 Agent Browser (`~/.agent-browser`) was inspected on a live installation and records an empty
@@ -194,14 +194,15 @@ Storage`, `Network`, `Session Storage`, `Preferences`, `Local State`, `blob_stor
 `Shared Dictionary`, `SharedStorage`). Close LM Studio before applying its targets; every target
 is aggressive, so applying also needs `--aggressive --confirm-aggressive`.
 
-Buzz (Windows) targets four surfaces: the agents' logs in `~/AppData/Roaming/xyz.block.buzz.app/agents/logs`,
+Buzz Desktop 0.5 (Windows) targets four surfaces: the agents' logs in `~/AppData/Roaming/xyz.block.buzz.app/agents/logs`,
 the npm cache in `~/AppData/Roaming/Buzz/node-tools/cache`, and the WebView caches and crash reports
 under `~/AppData/Local/xyz.block.buzz.app/EBWebView`. Everything else is preserved: the agent and
 team definitions (`managed-agents.json`, `global-agent-config.json`, `teams.json`), the retention
 databases, archive history, models, skills, credentials, the WebView's local storage, network data,
 sessions and logins, and all of `~/.buzz`. These targets name Buzz's programs in `closedProcesses`,
 so close Buzz and its agents first. The paths and program names come from the source of Buzz Desktop
-0.5.30; no installed copy was available to check them against.
+0.5.30; no installed copy was available to check them against. Buzz 1.0 keeps its data in other
+folders, which this preset doesn't clean.
 
 ## Safety
 
