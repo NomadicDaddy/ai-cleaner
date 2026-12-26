@@ -21,6 +21,8 @@ export interface PlannedRoot {
 export interface PlannedTarget {
 	target: CleanupTarget;
 	roots: PlannedRoot[];
+	/** Folders of switched-off targets, which no other target may delete from. */
+	protectedPaths: string[];
 }
 
 export interface Artifact {
@@ -100,7 +102,7 @@ const assertPathHasNoLinks = (
 	}
 };
 
-const isWithinOrEqual = (candidatePath: string, rootPath: string): boolean => {
+export const isWithinOrEqual = (candidatePath: string, rootPath: string): boolean => {
 	const relative = path.relative(rootPath, candidatePath);
 	return (
 		relative === '' ||
@@ -192,9 +194,11 @@ const assertNoOverlappingRoots = (roots: PlannedRoot[]): void => {
 export const buildTargetPlan = (
 	targets: CleanupTarget[],
 	fsAdapter: FilesystemAdapter = defaultFilesystemAdapter,
+	protectedPaths: string[] = [],
 ): PlannedTarget[] => {
 	const plannedTargets = targets.map((target, targetIndex) => ({
 		target,
+		protectedPaths,
 		roots: target.paths.map((configuredPath, pathIndex) =>
 			planRoot(configuredPath, `targets[${targetIndex}].paths[${pathIndex}]`, fsAdapter),
 		),

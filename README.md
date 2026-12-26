@@ -121,6 +121,9 @@ to artifacts older than the given age. It composes with the retention policy as 
 constraint: an artifact is deleted only when the policy selects it **and** it passes the age
 threshold, so the flag can only shrink a selection, never widen it.
 
+This flag and `keepDays` look at the date of the entry itself. A folder with an old date is deleted
+whole, even if files inside it are newer.
+
 Targets do not recurse to discover retention units. Point each target at a directory whose
 immediate children are independent disposable artifacts. Recursive deletion happens only after an
 entry is selected and its full subtree passes the safety checks.
@@ -208,7 +211,10 @@ folders, which this preset doesn't clean.
 
 - Filesystem, drive, and share roots are rejected dynamically.
 - Cleanup roots cannot traverse symbolic links, junctions, or other reparse points.
-- Duplicate and ancestor/descendant target roots are rejected before processing.
+- Duplicate and ancestor/descendant roots of active targets are rejected before processing.
+- A target that is switched off, or aggressive in a normal run, still protects its folder: nothing in
+  it is deleted in that run, even if another target or `targetPaths` covers it. If its path can't be
+  resolved, for example because an environment variable is missing, the run goes on without it.
 - Root identity and artifact containment are checked again immediately before deletion.
 - A selected directory is skipped if any descendant is a link or has a sensitive name such as
   `.env`, `.git`, `.ssh`, `credentials`, `settings`, `skills`, `agents`, `plugins`, or `memories`.

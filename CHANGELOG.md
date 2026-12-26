@@ -33,7 +33,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - A target that is disabled, or aggressive in a normal run, no longer stops the whole run when its
-  path has a problem, such as a missing environment variable.
+  path has a problem, such as a missing environment variable. Its folder stays protected: nothing in
+  it is deleted, even if another target or `targetPaths` covers it.
 
 ### Security
 

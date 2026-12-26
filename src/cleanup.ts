@@ -10,6 +10,7 @@ import { isRecord } from './config.ts';
 import { defaultFilesystemAdapter } from './filesystem-adapter.ts';
 import { inspectProtectedSubtree, revalidateContainment } from './filesystem-safety.ts';
 import { formatErrorMessage, formatLogValue } from './reporting.ts';
+import { isInSwitchedOffPath } from './switched-off.ts';
 
 export interface ProcessResult {
 	matched: number;
@@ -22,8 +23,8 @@ export const isTargetProcessable = (target: CleanupTarget, aggressive: boolean):
 	target.enabled !== false && !(target.risk === 'aggressive' && !aggressive);
 
 /**
- * Log and count a disabled or inactive-aggressive target without any filesystem
- * expansion, canonicalization, inspection, or overlap checks on its paths.
+ * Log and count a disabled or inactive-aggressive target. It is never planned or scanned; its
+ * paths only protect their folders from the other targets (switched-off.ts).
  */
 export const skipInactiveTarget = (target: CleanupTarget, aggressive: boolean): ProcessResult => {
 	const result: ProcessResult = { matched: 0, skipped: 0, failed: 0 };
@@ -196,13 +197,26 @@ const selectArtifactsToDelete = (
 	return selected.filter((artifact) => artifact.time < ageCutoff);
 };
 
-const processArtifact = (
-	root: PlannedRoot,
-	artifact: Artifact,
-	apply: boolean,
-	result: ProcessResult,
-	fsAdapter: FilesystemAdapter,
-): void => {
+interface RootProcessContext {
+	apply: boolean;
+	fsAdapter: FilesystemAdapter;
+	kind: ArtifactKind;
+	// `| undefined` keeps the property assignable under exactOptionalPropertyTypes
+	// when callers pass an explicit olderThanDays: number | undefined.
+	olderThanDays?: number | undefined;
+	policy: RetentionPolicy;
+	protectedPaths: string[];
+	result: ProcessResult;
+	root: PlannedRoot;
+}
+
+const processArtifact = (context: RootProcessContext, artifact: Artifact): void => {
+	const { apply, fsAdapter, protectedPaths, result, root } = context;
+	if (isInSwitchedOffPath(artifact.path, protectedPaths)) {
+		console.log(`Skipping entry of a switched-off target: ${formatLogValue(artifact.path)}`);
+		result.skipped++;
+		return;
+	}
 	try {
 		revalidateContainment(root, artifact.path, fsAdapter);
 		const protectedEntry = inspectProtectedSubtree(artifact.path, fsAdapter);
@@ -226,20 +240,8 @@ const processArtifact = (
 	}
 };
 
-interface RootProcessContext {
-	apply: boolean;
-	fsAdapter: FilesystemAdapter;
-	kind: ArtifactKind;
-	// `| undefined` keeps the property assignable under exactOptionalPropertyTypes
-	// when callers pass an explicit olderThanDays: number | undefined.
-	olderThanDays?: number | undefined;
-	policy: RetentionPolicy;
-	result: ProcessResult;
-	root: PlannedRoot;
-}
-
 const processRoot = (context: RootProcessContext): void => {
-	const { apply, fsAdapter, kind, olderThanDays, policy, result, root } = context;
+	const { fsAdapter, kind, olderThanDays, policy, result, root } = context;
 	const scan = listArtifacts(root, kind, fsAdapter);
 	result.failed += scan.failed;
 	if (scan.artifacts.length === 0) {
@@ -252,7 +254,7 @@ const processRoot = (context: RootProcessContext): void => {
 		return;
 	}
 	for (const artifact of toDelete) {
-		processArtifact(root, artifact, apply, result, fsAdapter);
+		processArtifact(context, artifact);
 	}
 };
 
@@ -264,7 +266,7 @@ export const processTarget = (
 	fsAdapter: FilesystemAdapter = defaultFilesystemAdapter,
 	olderThanDays?: number,
 ): ProcessResult => {
-	const { target, roots } = plannedTarget;
+	const { protectedPaths, roots, target } = plannedTarget;
 	const policy = target.retention ?? defaultRetention;
 	const kind = target.kind ?? 'directory';
 	// Defensive: run.ts partitions inactive targets before planning; direct callers
@@ -283,8 +285,9 @@ export const processTarget = (
 		);
 	}
 
+	const context = { apply, fsAdapter, kind, olderThanDays, policy, protectedPaths, result };
 	for (const root of roots) {
-		processRoot({ apply, fsAdapter, kind, olderThanDays, policy, result, root });
+		processRoot({ ...context, root });
 	}
 	return result;
 };

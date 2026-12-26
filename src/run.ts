@@ -10,6 +10,7 @@ import { defaultFilesystemAdapter } from './filesystem-adapter.ts';
 import { buildTargetPlan, expandPath, normalizeForCompare } from './filesystem-safety.ts';
 import { isBlockedByRunningProcess } from './process-gate.ts';
 import { formatLogValue } from './reporting.ts';
+import { switchedOffPaths } from './switched-off.ts';
 import { legacyTargetsFromConfig, presetTargetsFromConfig } from './targets.ts';
 
 const validateAggressiveOptions = (options: CliOptions, aggressive: boolean): void => {
@@ -72,18 +73,27 @@ const logAgentSelection = (selected: string[]): void => {
 	console.log(`Agent selection: ${formatLogValue(selected.join(', '))}`);
 };
 
-const assembleTargets = (config: Config, aggressive: boolean): CleanupTarget[] => {
-	const explicitTargets = [...presetTargetsFromConfig(config), ...(config.targets ?? [])];
-	// Only processable explicit targets claim paths for legacy dedup — inactive
-	// targets must not expand environment variables or resolve filesystem paths.
+const explicitTargetsFromConfig = (config: Config): CleanupTarget[] => [
+	...presetTargetsFromConfig(config),
+	...(config.targets ?? []),
+];
+
+const assembleTargets = (
+	config: Config,
+	aggressive: boolean,
+	protectedPaths: string[],
+): CleanupTarget[] => {
+	const explicitTargets = explicitTargetsFromConfig(config);
+	// targetPaths leaves alone what an explicit target covers, switched off or not.
 	const processableExplicit = explicitTargets.filter((target) =>
 		isTargetProcessable(target, aggressive),
 	);
-	const explicitPaths = new Set(
-		processableExplicit.flatMap((target) =>
+	const explicitPaths = new Set([
+		...protectedPaths,
+		...processableExplicit.flatMap((target) =>
 			target.paths.map((configuredPath) => normalizeForCompare(expandPath(configuredPath))),
 		),
-	);
+	]);
 	return [...explicitTargets, ...legacyTargetsFromConfig(config, explicitPaths)];
 };
 
@@ -99,12 +109,13 @@ const processConfiguredTargets = (
 	options: CliOptions,
 	aggressive: boolean,
 	fsAdapter: FilesystemAdapter,
+	protectedPaths: string[],
 ): ProcessResult => {
-	// Partition before planning so disabled / inactive-aggressive targets never
-	// expand, canonicalize, inspect, or overlap-check their paths. Iterate the
-	// full configured list afterward so skip/analysis messages keep order.
+	// Partition before planning so a problem in the path of a disabled or
+	// inactive-aggressive target never stops the run. Iterate the full
+	// configured list afterward so skip/analysis messages keep order.
 	const processableTargets = targets.filter((target) => isTargetProcessable(target, aggressive));
-	const plan = buildTargetPlan(processableTargets, fsAdapter);
+	const plan = buildTargetPlan(processableTargets, fsAdapter, protectedPaths);
 	const totals: ProcessResult = { matched: 0, skipped: 0, failed: 0 };
 	let planIndex = 0;
 	for (const target of targets) {
@@ -144,6 +155,7 @@ export const run = (fsAdapter: FilesystemAdapter = defaultFilesystemAdapter): nu
 	}
 	let config: Config =
 		options.configPath === undefined ? loadBundledConfig() : loadConfig(options.configPath);
+	const fullConfig = config;
 	const agentSelection =
 		options.agentSelections === undefined
 			? undefined
@@ -158,13 +170,28 @@ export const run = (fsAdapter: FilesystemAdapter = defaultFilesystemAdapter): nu
 		logAgentSelection(agentSelection.selected);
 	}
 
-	const targets = assembleTargets(config, aggressive);
+	// From the full configuration: --agent skips the configuration's own targets, but the
+	// folders of those that are switched off stay protected.
+	const protectedPaths = switchedOffPaths(
+		explicitTargetsFromConfig(fullConfig).filter(
+			(target) => !isTargetProcessable(target, aggressive),
+		),
+		fsAdapter,
+	);
+	const targets = assembleTargets(config, aggressive, protectedPaths);
 	if (targets.length === 0) {
 		console.log('No cleanup targets configured.');
 		return 0;
 	}
 
-	const totals = processConfiguredTargets(targets, config, options, aggressive, fsAdapter);
+	const totals = processConfiguredTargets(
+		targets,
+		config,
+		options,
+		aggressive,
+		fsAdapter,
+		protectedPaths,
+	);
 	console.log(
 		`\nCleanup complete. Matched for deletion: ${totals.matched}. ` +
 			`Skipped: ${totals.skipped}. Failed or refused: ${totals.failed}.`,

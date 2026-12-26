@@ -853,6 +853,7 @@ describe('filesystem adapter fault injection', () => {
 				tool: 'test',
 				retention: { allowEmpty: true, keepCount: 0 },
 			},
+			protectedPaths: [],
 			roots: [
 				{
 					canonicalPath: resolved,

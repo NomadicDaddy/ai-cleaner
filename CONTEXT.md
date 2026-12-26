@@ -95,7 +95,8 @@ applying.
 - **Preview** (dry-run): List what would be deleted without deleting. The default mode.
 - **Apply**: Delete the selected artifacts. Requires the `--apply` flag.
 - **Plan**: Resolve all configured paths, reject dangerous roots, reject overlapping
-  roots, and build the target list.
+  roots, and build the target list. A switched-off target isn't planned, but its folder stays
+  protected from the other targets.
 - **Process**: Scan a single target, list its artifacts, apply retention, check safety,
   and delete (if applying).
 - **Revalidate**: Immediately before deletion, confirm the root identity and artifact

@@ -119,7 +119,10 @@ export const parseArgs = (): CliOptions => {
 		if (argument === undefined) {
 			continue;
 		}
-		const handler = FLAG_HANDLERS[argument];
+		// Own-property guard: `constructor` and the like are not flags.
+		const handler = Object.hasOwn(FLAG_HANDLERS, argument)
+			? FLAG_HANDLERS[argument]
+			: undefined;
 		if (handler === undefined) {
 			throw new CliError(`Unknown argument: ${argument}`);
 		}
