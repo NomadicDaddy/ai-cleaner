@@ -30,7 +30,7 @@ ai-cleaner [options]
 --agent <name>          Run only the named preset's targets (repeatable)
 --dry-run               Preview deletions (default)
 --apply                 Delete selected artifacts
---aggressive           Include targets marked aggressive
+--aggressive            Include targets marked aggressive
 --confirm-aggressive    Confirm applied aggressive cleanup
 --older-than <age>      Only select artifacts older than <age> (for example 30d)
 --help, -h              Show help

@@ -45,8 +45,10 @@ All notable changes to this project are documented here. The format follows
   `$VAR` or `%VAR%` use only the variables of the system.
 - Folders inside protected system directories are refused, not only those directories themselves,
   and so is a cleanup path that points to a file.
-- A folder or preset named like a built-in JavaScript property, for example `constructor`, no longer
-  gets past the retention rules. A rule without `keepCount` or `keepDays` is refused.
+- A folder under `targetPaths` named like a built-in JavaScript property, for example `constructor`,
+  now follows the default retention rule. In a configuration with `overrides`, `--apply` deleted
+  everything the cleanup found for such a folder. `usePresets` no longer accepts such a name unless a
+  preset has it.
 - Error messages from the file system are escaped before they are printed, so a file name can't
   forge or change lines in the output.
 
