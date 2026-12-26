@@ -4,7 +4,7 @@
 
 ## Buzz preset
 
-- [ ] Add an aggressive Buzz cleanup preset that runs only while Buzz is closed.
+- [x] Add an aggressive Buzz cleanup preset that runs only while Buzz is closed.
       [Buzz repository](https://github.com/block/buzz)
     - Target managed-agent logs in `%APPDATA%\xyz.block.buzz.app\agents\logs` and the managed npm
       cache in `%APPDATA%\Buzz\node-tools\cache`.

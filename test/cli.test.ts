@@ -657,6 +657,7 @@ describe('CLI and packaged defaults', () => {
 			'agent-browser',
 			'agents',
 			'antigravity',
+			'buzz',
 			'claude-code',
 			'cline',
 			'codex',
@@ -679,7 +680,10 @@ describe('CLI and packaged defaults', () => {
 		const presetPaths = Object.values(config.presets)
 			.flat()
 			.flatMap((target) => target.paths);
-		for (const configuredPath of presetPaths) {
+		// Buzz keeps its agents' logs in a folder of its own under `agents`.
+		const buzzLogs = '~/AppData/Roaming/xyz.block.buzz.app/agents/logs';
+		expect(presetPaths).toContain(buzzLogs);
+		for (const configuredPath of presetPaths.filter((entry) => entry !== buzzLogs)) {
 			expect(configuredPath).not.toMatch(/[\\/](agents|skills)(?:[\\/]|$)/i);
 		}
 		// Every other path starts at the home folder or an environment variable. Only these agents

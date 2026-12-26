@@ -103,6 +103,11 @@ configuration, and a selection that intersects no active preset processes no tar
 `--agent` is in effect only preset targets run — explicit `targets` and legacy `targetPaths`
 are skipped for that run.
 
+A target may name programs in `closedProcesses`, for example `["buzz-desktop"]`. While one of them
+runs, `--apply` refuses the target, deletes nothing from it, and ends with a nonzero exit. If the
+running programs can't be listed, it refuses the target too. A preview says which of the two it
+found and still lists what it would delete.
+
 ### Retention
 
 Each policy defines exactly one retention rule:
@@ -152,6 +157,7 @@ you start it from, and keeps the newest five entries in each.
 | Cline             | Project task history and session directories                                                               |
 | Devin             | Editor and CLI logs, crash reports, superseded build caches, shell caches (both channels)                  |
 | T3 Code           | Rotated `~/.t3` logs, provider caches, desktop shell caches, stale pending updates                         |
+| Buzz              | Agent logs, managed npm cache, WebView caches, crash reports; only while Buzz is closed                    |
 | LM Studio         | Monthly server logs, application logs, crash reports, Electron shell caches                                |
 
 Agent Browser (`~/.agent-browser`) was inspected on a live installation and records an empty
@@ -187,6 +193,15 @@ shell caches (`Cache`, `Code Cache`, `DawnGraphiteCache`, `DawnWebGPUCache`, `GP
 Storage`, `Network`, `Session Storage`, `Preferences`, `Local State`, `blob_storage`, `DIPS`,
 `Shared Dictionary`, `SharedStorage`). Close LM Studio before applying its targets; every target
 is aggressive, so applying also needs `--aggressive --confirm-aggressive`.
+
+Buzz (Windows) targets four surfaces: the agents' logs in `~/AppData/Roaming/xyz.block.buzz.app/agents/logs`,
+the npm cache in `~/AppData/Roaming/Buzz/node-tools/cache`, and the WebView caches and crash reports
+under `~/AppData/Local/xyz.block.buzz.app/EBWebView`. Everything else is preserved: the agent and
+team definitions (`managed-agents.json`, `global-agent-config.json`, `teams.json`), the retention
+databases, archive history, models, skills, credentials, the WebView's local storage, network data,
+sessions and logins, and all of `~/.buzz`. These targets name Buzz's programs in `closedProcesses`,
+so close Buzz and its agents first. The paths and program names come from the source of Buzz Desktop
+0.5.30; no installed copy was available to check them against.
 
 ## Safety
 

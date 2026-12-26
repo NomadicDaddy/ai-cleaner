@@ -18,6 +18,8 @@ export interface CleanupTarget {
 	retention?: RetentionPolicy;
 	enabled?: boolean;
 	risk?: RiskLevel;
+	/** Programs that must be closed before the target is cleaned. */
+	closedProcesses?: string[];
 }
 
 export interface Config {
@@ -170,7 +172,7 @@ const parseCleanupTarget = (value: unknown, label: string): CleanupTarget => {
 	const target = assertRecord(value, label);
 	assertAllowedKeys(
 		target,
-		['name', 'tool', 'paths', 'kind', 'retention', 'enabled', 'risk'],
+		['name', 'tool', 'paths', 'kind', 'retention', 'enabled', 'risk', 'closedProcesses'],
 		label,
 	);
 	const kind = parseTargetKind(target.kind, label);
@@ -188,6 +190,10 @@ const parseCleanupTarget = (value: unknown, label: string): CleanupTarget => {
 		parsed.enabled = parseBoolean(target.enabled, `${label}.enabled`);
 	}
 	if (risk !== undefined) parsed.risk = risk;
+	if (target.closedProcesses !== undefined) {
+		const names = parseStringArray(target.closedProcesses, `${label}.closedProcesses`, false);
+		parsed.closedProcesses = names;
+	}
 	return parsed;
 };
 

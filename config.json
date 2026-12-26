@@ -7,6 +7,62 @@
 		"agent-browser": [],
 		"agents": [],
 		"antigravity": [],
+		"buzz": [
+			{
+				"closedProcesses": ["Buzz", "buzz-desktop", "buzz-acp", "buzz-agent"],
+				"kind": "any",
+				"name": "Buzz agent logs",
+				"paths": ["~/AppData/Roaming/xyz.block.buzz.app/agents/logs"],
+				"retention": {
+					"keepDays": 14
+				},
+				"risk": "aggressive",
+				"tool": "buzz"
+			},
+			{
+				"closedProcesses": ["Buzz", "buzz-desktop", "buzz-acp", "buzz-agent"],
+				"kind": "any",
+				"name": "Buzz npm cache",
+				"paths": ["~/AppData/Roaming/Buzz/node-tools/cache"],
+				"retention": {
+					"allowEmpty": true,
+					"keepCount": 0
+				},
+				"risk": "aggressive",
+				"tool": "buzz"
+			},
+			{
+				"closedProcesses": ["Buzz", "buzz-desktop", "buzz-acp", "buzz-agent"],
+				"kind": "any",
+				"name": "Buzz WebView caches",
+				"paths": [
+					"~/AppData/Local/xyz.block.buzz.app/EBWebView/Default/Cache",
+					"~/AppData/Local/xyz.block.buzz.app/EBWebView/Default/Code Cache",
+					"~/AppData/Local/xyz.block.buzz.app/EBWebView/Default/DawnGraphiteCache",
+					"~/AppData/Local/xyz.block.buzz.app/EBWebView/Default/DawnWebGPUCache",
+					"~/AppData/Local/xyz.block.buzz.app/EBWebView/Default/GPUCache",
+					"~/AppData/Local/xyz.block.buzz.app/EBWebView/GrShaderCache",
+					"~/AppData/Local/xyz.block.buzz.app/EBWebView/ShaderCache"
+				],
+				"retention": {
+					"allowEmpty": true,
+					"keepCount": 0
+				},
+				"risk": "aggressive",
+				"tool": "buzz"
+			},
+			{
+				"closedProcesses": ["Buzz", "buzz-desktop", "buzz-acp", "buzz-agent"],
+				"kind": "any",
+				"name": "Buzz crash reports",
+				"paths": ["~/AppData/Local/xyz.block.buzz.app/EBWebView/Crashpad/reports"],
+				"retention": {
+					"keepDays": 14
+				},
+				"risk": "aggressive",
+				"tool": "buzz"
+			}
+		],
 		"claude-code": [
 			{
 				"kind": "any",

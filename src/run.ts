@@ -8,6 +8,7 @@ import { CliError, HELP_TEXT, parseArgs } from './cli.ts';
 import { DEFAULT_RETENTION, loadBundledConfig, loadConfig } from './config.ts';
 import { defaultFilesystemAdapter } from './filesystem-adapter.ts';
 import { buildTargetPlan, expandPath, normalizeForCompare } from './filesystem-safety.ts';
+import { isBlockedByRunningProcess } from './process-gate.ts';
 import { formatLogValue } from './reporting.ts';
 import { legacyTargetsFromConfig, presetTargetsFromConfig } from './targets.ts';
 
@@ -115,6 +116,10 @@ const processConfiguredTargets = (
 		planIndex++;
 		if (planned === undefined) {
 			throw new Error('Internal error: planned target missing after partition.');
+		}
+		if (isBlockedByRunningProcess(planned, options.apply)) {
+			totals.failed++;
+			continue;
 		}
 		accumulateResult(
 			totals,

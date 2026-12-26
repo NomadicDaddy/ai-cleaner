@@ -9,6 +9,7 @@ export interface CliResult {
 }
 
 export interface TestTarget {
+	closedProcesses?: string[];
 	enabled?: boolean;
 	kind?: 'any' | 'directory' | 'file';
 	name: string;
