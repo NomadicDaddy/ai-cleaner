@@ -33,11 +33,13 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - A target that is disabled, or aggressive in a normal run, no longer stops the whole run when its
-  path has a problem, such as a missing environment variable. Its folder stays protected: nothing in
-  it is deleted, even if another target or `targetPaths` covers it.
+  path has a problem, such as a missing environment variable.
 
 ### Security
 
+- The folder of a target that is disabled, or aggressive in a normal run, is no longer cleaned
+  through another entry. The code on GitHub until now, also named 1.2.0, deleted from it with
+  `--apply` when another target or `targetPaths` covered it.
 - The bundled configuration no longer has a target left over from development,
   `./test-harness/logs`. With `--apply --aggressive --confirm-aggressive`, it deleted all but the
   newest two entries in a folder of that name under the current directory. The configuration for
