@@ -212,6 +212,13 @@ verifies the bundle from a temporary working directory outside the repository, a
 packed package tarball (contents, external-cwd help/dry-run, and cwd-`.env` isolation) that users
 actually receive.
 
+To try a cleanup by hand without touching real agent data, put a few files into `test-harness/logs`
+(Git ignores that folder) and use the config made for it. It keeps the newest two:
+
+```sh
+bun run start -- --config ./test/harness-config.json --aggressive
+```
+
 Repository and installed launches use `bun --no-env-file` (shebang, `bun run start`, test harness,
 and delivery verifiers) so packed or linked executables keep the same dotenv policy outside the
 checkout.

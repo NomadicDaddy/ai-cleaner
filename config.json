@@ -296,16 +296,5 @@
 			}
 		]
 	},
-	"targets": [
-		{
-			"kind": "any",
-			"name": "Local harness logs",
-			"paths": ["./test-harness/logs"],
-			"retention": {
-				"keepCount": 2
-			},
-			"risk": "aggressive",
-			"tool": "test-harness"
-		}
-	]
+	"targets": []
 }

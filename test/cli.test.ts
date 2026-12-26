@@ -611,6 +611,42 @@ describe('CLI and packaged defaults', () => {
 		expect(result.stdout).toContain('DRY RUN MODE ENABLED');
 	});
 
+	test('the bundled config ships no targets outside its presets', () => {
+		const config = JSON.parse(
+			fs.readFileSync(path.join(repositoryRoot, 'config.json'), 'utf8'),
+		) as { targets?: TestTarget[] };
+		expect(config.targets ?? []).toEqual([]);
+	});
+
+	test('the harness config prunes the harness logs down to the newest two', async () => {
+		const root = createTemporaryRoot();
+		const logs = path.join(root, 'test-harness', 'logs');
+		fs.mkdirSync(logs, { recursive: true });
+		for (const [name, day] of [
+			['log-1', 1],
+			['log-2', 2],
+			['log-3', 3],
+		] as const) {
+			fs.writeFileSync(path.join(logs, name), name);
+			const date = new Date(Date.UTC(2026, 0, day));
+			fs.utimesSync(path.join(logs, name), date, date);
+		}
+
+		const result = await runCli(
+			[
+				'--config',
+				path.join(repositoryRoot, 'test', 'harness-config.json'),
+				'--apply',
+				'--aggressive',
+				'--confirm-aggressive',
+			],
+			root,
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(fs.readdirSync(logs).sort()).toEqual(['log-2', 'log-3']);
+	});
+
 	test('the bundled config covers every canonical agent home safely', () => {
 		const config = JSON.parse(
 			fs.readFileSync(path.join(repositoryRoot, 'config.json'), 'utf8'),
