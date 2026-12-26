@@ -53,6 +53,11 @@ All notable changes to this project are documented here. The format follows
 - Error messages from the file system are escaped before they are printed, so a file name can't
   forge or change lines in the output.
 
+### Known issues
+
+- The project's own code audits last ran on 2026-08-05 and weren't repeated for this release. The
+  changes to the program's code since 1.2.0 were reviewed by hand.
+
 ## [1.2.0] - 2026-07-27, released untagged
 
 ### Added
