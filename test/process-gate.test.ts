@@ -84,6 +84,16 @@ describe('targets that need their programs closed', () => {
 		expect(isBlockedByRunningProcess(planned, true, () => ['buzz-desktop-2'])).toBeFalse();
 	});
 
+	test('a long name matches the shortened one Linux lists', () => {
+		const root = createTemporaryRoot();
+		const [planned] = buildTargetPlan([
+			targetFor(root, { closedProcesses: ['long-program-name'] }),
+		]);
+		if (planned === undefined) throw new Error('no plan');
+		expect(isBlockedByRunningProcess(planned, true, () => ['long-program-na'])).toBeTrue();
+		expect(isBlockedByRunningProcess(planned, true, () => ['long-program'])).toBeFalse();
+	});
+
 	test('a target without any of its folders needs no check', () => {
 		const missing = path.join(createTemporaryRoot(), 'missing');
 		const [planned] = buildTargetPlan([targetFor(missing, { closedProcesses: ['app'] })]);

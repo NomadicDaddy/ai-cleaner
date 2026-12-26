@@ -39,6 +39,9 @@ const comparableName = (name: string): string =>
 		.toLowerCase()
 		.replace(/\.exe$/, '');
 
+/** Linux shows only this many characters of a program's name. */
+const LINUX_NAME_LIMIT = 15;
+
 /** Why the target must not be cleaned now, or undefined while its programs are closed. */
 const findObstacle = (
 	closedProcesses: string[],
@@ -48,7 +51,10 @@ const findObstacle = (
 		const running = new Set(listProcesses().map(comparableName));
 		// This process itself always runs, so an empty list means the listing failed.
 		if (running.size === 0) throw new Error('the list is empty');
-		const open = closedProcesses.filter((name) => running.has(comparableName(name)));
+		const open = closedProcesses.filter((name) => {
+			const wanted = comparableName(name);
+			return running.has(wanted) || running.has(wanted.slice(0, LINUX_NAME_LIMIT));
+		});
 		return open.length === 0 ? undefined : `close it first: ${formatLogValue(open.join(', '))}`;
 	} catch (err) {
 		return `the running programs can't be listed: ${formatErrorMessage(err)}`;
