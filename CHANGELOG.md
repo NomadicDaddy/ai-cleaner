@@ -11,10 +11,6 @@ All notable changes to this project are documented here. The format follows
   `./test-harness/logs`. With `--apply --aggressive --confirm-aggressive`, it deleted all but the
   newest two entries in a folder of that name under the current directory. The configuration for
   trying the tool by hand is now `test/harness-config.json`, which isn't in the package.
-- The bundled configuration no longer has a target left over from development,
-  `./test-harness/logs`. With `--apply --aggressive --confirm-aggressive`, it deleted all but the
-  newest two entries in a folder of that name under the current directory. The configuration for
-  trying the tool by hand is now `test/harness-config.json`, which isn't in the package.
 - For contributors only: the leak guard's self-test reports a lane's missing, empty or partial
   result file as a failure, instead of stopping without a word (smokestack v1.0.8).
 

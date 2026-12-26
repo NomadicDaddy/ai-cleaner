@@ -676,10 +676,21 @@ describe('CLI and packaged defaults', () => {
 		for (const preset of requiredPresets) {
 			expect(config.presets).toHaveProperty(preset);
 		}
-		for (const target of Object.values(config.presets).flat()) {
-			for (const configuredPath of target.paths) {
-				expect(configuredPath).not.toMatch(/[\\/](agents|skills)(?:[\\/]|$)/i);
-			}
+		const presetPaths = Object.values(config.presets)
+			.flat()
+			.flatMap((target) => target.paths);
+		for (const configuredPath of presetPaths) {
+			expect(configuredPath).not.toMatch(/[\\/](agents|skills)(?:[\\/]|$)/i);
 		}
+		// Every other path starts at the home folder or an environment variable. Only these agents
+		// keep a folder of their own inside a project.
+		expect(
+			presetPaths.filter((configuredPath) => !/^[~%$]/.test(configuredPath)).sort(),
+		).toEqual([
+			'./.claude/sessions',
+			'./.cline/tasks',
+			'./.cursor/history',
+			'./.cursor/sessions',
+		]);
 	});
 });

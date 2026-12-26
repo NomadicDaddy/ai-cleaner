@@ -128,6 +128,11 @@ errors.
 The bundled config covers the canonical coding-agent homes. Some of these homes also receive
 distributed skills and agents; those linked resources are protected and are never cleanup targets.
 
+Three agents also keep data inside each project. For these, the config names folders under the
+current directory: `./.claude/sessions`, `./.cline/tasks`, `./.cursor/history` and
+`./.cursor/sessions`. They aren't marked aggressive, so a plain `--apply` cleans them in the folder
+you start it from, and keeps the newest five entries in each.
+
 | Agent or home     | Cleanup coverage                                                                                           |
 | ----------------- | ---------------------------------------------------------------------------------------------------------- |
 | Claude Code       | Project sessions plus global cache, debug, logs, reports, snapshots, telemetry                             |
